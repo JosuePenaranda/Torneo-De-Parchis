@@ -1,17 +1,3 @@
-/*
- * cliente.c — Jugador del Parchís
- *
- * Uso: ./cliente <color> <pipe_fd>
- *
- * Cubre:
- *  - pthread_create para 4 hilos (fichas)                [15 pts]
- *  - Mutex por casilla + semáforos pasillo/meta           [20 pts]
- *  - Cola de mensajes para eventos + pipe estadísticas    [20 pts]
- *  - Socket para recibir turnos del árbitro               [15 pts]
- *  - Memoria compartida shmget/shmat                      [15 pts]
- *  - Sin deadlocks: orden fijo mutex_tablero → mutex_casilla [5 pts]
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,7 +15,7 @@
 #include <errno.h>
 
 /* ═══════════════════════════════════════════════════════════════
- * CONSTANTES Y ESTRUCTURAS (idénticas al servidor)
+ * CONSTANTES Y ESTRUCTURAS
  * ═══════════════════════════════════════════════════════════════ */
 #define NUM_JUGADORES       4
 #define FICHAS_POR_JUGADOR  4
@@ -174,7 +160,7 @@ int main(int argc, char *argv[]) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * CONEXIÓN AL SERVIDOR VIA SOCKET  [15 pts]
+ * CONEXIÓN AL SERVIDOR VIA SOCKET
  * ═══════════════════════════════════════════════════════════════ */
 static void conectar_servidor(void) {
     struct sockaddr_in addr;
@@ -199,7 +185,7 @@ static void conectar_servidor(void) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * MEMORIA COMPARTIDA  [15 pts]
+ * MEMORIA COMPARTIDA  
  * ═══════════════════════════════════════════════════════════════ */
 static void adjuntar_shm(void) {
     int intentos = 0;
@@ -220,7 +206,7 @@ static void adjuntar_shm(void) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * HILO DE FICHA  [15 pts — pthreads]
+ * HILO DE FICHA 
  * ═══════════════════════════════════════════════════════════════ */
 static void *hilo_ficha(void *arg) {
     ArgsHilo *a   = (ArgsHilo *)arg;
@@ -265,7 +251,7 @@ static void *hilo_ficha(void *arg) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * ELEGIR FICHA (heurística)
+ * ELEGIR FICHA
  * ═══════════════════════════════════════════════════════════════ */
 static int elegir_ficha(int dado) {
     int mejor = -1, mejor_score = -9999;
@@ -285,7 +271,7 @@ static int elegir_ficha(int dado) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * MOVER FICHA CON SINCRONIZACIÓN  [20 pts]
+ * MOVER FICHA CON SINCRONIZACIÓN 
  *
  * Orden fijo para evitar deadlock:
  *   1. mutex_tablero  (estado global)
@@ -397,7 +383,7 @@ static void mover_ficha(int color, int ficha_id, int dado) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * COMER FICHA RIVAL  [parte de 20 pts — cola de mensajes]
+ * COMER FICHA RIVAL 
  * ═══════════════════════════════════════════════════════════════ */
 static void comer_ficha(int pos_destino, int color_atacante) {
     if (es_segura(pos_destino)) return;
@@ -423,7 +409,7 @@ static void comer_ficha(int pos_destino, int color_atacante) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * NOTIFICAR MOVIMIENTO VIA COLA DE MENSAJES  [20 pts]
+ * NOTIFICAR MOVIMIENTO
  * ═══════════════════════════════════════════════════════════════ */
 static void notificar_movimiento(int ficha_id, int pos_nueva) {
     MensajeJuego msg = {MTYPE_MOVIMIENTO, mi_color, 0, ficha_id, pos_nueva};

@@ -1,16 +1,3 @@
-/*
- * servidor.c — Árbitro del Parchís
- *
- * Cubre:
- *  - fork() para 4 procesos jugadores                    [15 pts]
- *  - Mutex por casilla + semáforos pasillo/meta           [20 pts]
- *  - Pipes padre-hijo + cola de mensajes eventos          [20 pts]
- *  - Sockets TCP árbitro <-> jugadores                    [15 pts]
- *  - Memoria compartida shmget/shmat                      [15 pts]
- *  - Scheduler Round Robin con prioridades dinámicas      [10 pts]
- *  - Limpieza de recursos, sin deadlocks                  [ 5 pts]
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -141,7 +128,7 @@ int main(void) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * MEMORIA COMPARTIDA  [15 pts]
+ * MEMORIA COMPARTIDA 
  * ═══════════════════════════════════════════════════════════════ */
 static void inicializar_shm(void) {
     shmid = shmget(SHM_KEY, sizeof(Tablero), IPC_CREAT | 0666);
@@ -183,7 +170,7 @@ static void inicializar_shm(void) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * IPC: cola de mensajes + pipes + socket  [20 + 15 pts]
+ * IPC: cola de mensajes + pipes + socket 
  * ═══════════════════════════════════════════════════════════════ */
 static void inicializar_ipc(void) {
     msgid = msgget(MSG_KEY, IPC_CREAT | 0666);
@@ -211,7 +198,7 @@ static void inicializar_ipc(void) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * FORK DE JUGADORES  [15 pts]
+ * JUGADORES  
  * ═══════════════════════════════════════════════════════════════ */
 static void lanzar_jugadores(void) {
     for (int c = 0; c < NUM_JUGADORES; c++) {
@@ -252,7 +239,7 @@ static void lanzar_jugadores(void) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * SCHEDULER ROUND ROBIN CON PRIORIDADES DINÁMICAS  [10 pts]
+ * SCHEDULER ROUND ROBIN CON PRIORIDADES DINÁMICAS  
  * ═══════════════════════════════════════════════════════════════ */
 static int calcular_quantum(int color) {
     int q = QUANTUM_BASE;
@@ -318,7 +305,7 @@ static void bucle_arbitro(void) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * ESTADÍSTICAS VIA PIPES + waitpid  [parte de 20 pts]
+ * ESTADÍSTICAS 
  * ═══════════════════════════════════════════════════════════════ */
 static void recoger_estadisticas(void) {
     for (int c = 0; c < NUM_JUGADORES; c++) {
@@ -338,7 +325,7 @@ static void recoger_estadisticas(void) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * LIMPIEZA DE RECURSOS IPC  [5 pts]
+ * LIMPIEZA DE RECURSOS IPC 
  * ═══════════════════════════════════════════════════════════════ */
 static void limpiar_recursos(void) {
     for (int i = 0; i < CASILLAS_CAMINO; i++)
@@ -357,7 +344,7 @@ static void limpiar_recursos(void) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * ASCII ART DEL TABLERO
+ * TABLERO
  * ═══════════════════════════════════════════════════════════════ */
 static void mostrar_tablero(void) {
     printf("\n┌─────────────────────────────────────────────────────────────────────┐\n");
